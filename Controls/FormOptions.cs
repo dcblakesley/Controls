@@ -42,27 +42,73 @@ public class FormOptions
     // resolved in registration order, matching the write order FieldIds saw.
     readonly Dictionary<FieldIdentifier, List<(object Owner, string? Id)>> _fieldOwners = new();
 
+    // The reverse index, for duplicate-id detection: live (owner, field) pairs per element id.
+    readonly Dictionary<string, List<(object Owner, FieldIdentifier Field)>> _idOwners = new(StringComparer.Ordinal);
+    readonly HashSet<string> _reportedDuplicateIds = new(StringComparer.Ordinal);
+
+    /// <summary> When true (the default), a control that registers an element id another live control in
+    /// this form already renders under — the per-row case: <c>@foreach</c> rows bound to <c>item.Name</c>
+    /// all resolve to <c>id="Name"</c> — logs a warning once per id. Null falls back to any cascaded
+    /// <see cref="FormDefaults"/>'s <see cref="FormDefaults.EffectiveWarnOnDuplicateIds"/>, then true. </summary>
+    public bool? WarnOnDuplicateIds { get; set; }
+
     /// <summary> Registers a field (and its resolved element id) for the validation summary, ignoring
     /// duplicates. Without this a control that re-initializes (or two controls bound to the same
     /// property) would keep appending to <see cref="FieldIdentifiers"/>, growing it unboundedly.
     /// <paramref name="owner"/> identifies the registering control so a shared registration survives
     /// until the last registrant unregisters. </summary>
-    public void RegisterField(FieldIdentifier field, string? id = null, object? owner = null)
+    public void RegisterField(FieldIdentifier field, string? id = null, object? owner = null) =>
+        RegisterFieldAndFindDuplicate(field, id, owner);
+
+    /// <summary> <see cref="RegisterField"/>, returning the field of another live control that already owns
+    /// <paramref name="id"/>, or null. </summary>
+    /// <remarks> Two controls bound to the SAME field never count: that is the supported page-section +
+    /// edit-modal pairing (and a same-batch <c>@if</c>/<c>else</c> swap, where the new control registers
+    /// before the old one is disposed). A control moving its own id is not a duplicate either. </remarks>
+    internal FieldIdentifier? RegisterFieldAndFindDuplicate(FieldIdentifier field, string? id, object? owner)
     {
         if (!FieldIdentifiers.Contains(field))
             FieldIdentifiers.Add(field);
         if (id is not null)
             FieldIds[field] = id;
-        if (owner is not null)
+        if (owner is null)
+            return null;
+
+        if (!_fieldOwners.TryGetValue(field, out var owners))
+            _fieldOwners[field] = owners = [];
+        var existing = owners.FindIndex(o => ReferenceEquals(o.Owner, owner));
+        if (existing >= 0)
         {
-            if (!_fieldOwners.TryGetValue(field, out var owners))
-                _fieldOwners[field] = owners = [];
-            var existing = owners.FindIndex(o => ReferenceEquals(o.Owner, owner));
-            if (existing >= 0)
-                owners[existing] = (owner, id); // same control re-registering (e.g. a runtime Id change)
-            else
-                owners.Add((owner, id));
+            ReleaseId(owners[existing].Id, owner, field);
+            owners[existing] = (owner, id); // same control re-registering (e.g. a runtime Id change)
         }
+        else
+            owners.Add((owner, id));
+
+        if (id is null)
+            return null;
+        if (!_idOwners.TryGetValue(id, out var holders))
+            _idOwners[id] = holders = [];
+        holders.Add((owner, field));
+        foreach (var (otherOwner, otherField) in holders)
+        {
+            if (!ReferenceEquals(otherOwner, owner) && !otherField.Equals(field))
+                return otherField;
+        }
+        return null;
+    }
+
+    /// <summary> True the first time a duplicate <paramref name="id"/> is reported for this form, so a
+    /// 50-row table warns once rather than 49 times. </summary>
+    internal bool TryMarkDuplicateReported(string id) => _reportedDuplicateIds.Add(id);
+
+    void ReleaseId(string? id, object owner, FieldIdentifier field)
+    {
+        if (id is null || !_idOwners.TryGetValue(id, out var holders))
+            return;
+        holders.RemoveAll(h => ReferenceEquals(h.Owner, owner) && h.Field.Equals(field));
+        if (holders.Count == 0)
+            _idOwners.Remove(id);
     }
 
     /// <summary> Removes a field's registration (and its resolved id). Every control unregisters when it
@@ -86,6 +132,11 @@ public class FormOptions
     {
         if (owner is not null && _fieldOwners.TryGetValue(field, out var owners))
         {
+            foreach (var o in owners)
+            {
+                if (ReferenceEquals(o.Owner, owner))
+                    ReleaseId(o.Id, owner, field);
+            }
             owners.RemoveAll(o => ReferenceEquals(o.Owner, owner));
             if (owners.Count > 0)
             {
@@ -102,7 +153,11 @@ public class FormOptions
                 return;
             }
         }
-        _fieldOwners.Remove(field);
+        if (_fieldOwners.Remove(field, out var remaining))
+        {
+            foreach (var o in remaining)
+                ReleaseId(o.Id, o.Owner, field);
+        }
         FieldIdentifiers.Remove(field);
         FieldIds.Remove(field);
         FieldMetadata.Remove(field);

@@ -11,8 +11,12 @@ namespace Controls;
 /// <c>EditRadioEnum</c> and <c>EditRadioString</c> render their own <c>&lt;input type="radio"&gt;</c>
 /// markup and never see <c>InputRadio</c> children, so they inherit <c>EditControlBase</c> normally.
 /// </remarks>
-public partial class EditRadio<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputRadioGroup<TValue>, IEditControl
+public partial class EditRadio<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue> : InputRadioGroup<TValue>, IEditControl, IFieldRegistrant
 {
+    // Resolved lazily for the duplicate-id warning; see IFieldRegistrant.Services.
+    [Inject] IServiceProvider WssServices { get; set; } = default!;
+    IServiceProvider? IFieldRegistrant.Services => WssServices;
+
     // Injected only for FocusAsync's group-focus call below -- this control renders no JS-driven
     // behavior of its own.
     [Inject] IJSRuntime JS { get; set; } = default!;

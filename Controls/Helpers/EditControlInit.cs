@@ -159,8 +159,11 @@ public static class EditControlInit
     /// mount/unmount cycle. The two halves sit here as one pair so a control base written against
     /// this helper can't implement only the registering side (as the scalar bases once did).
     /// </remarks>
-    public static void RegisterField(FormOptions? formOptions, FieldIdentifier fieldIdentifier, string id, object owner) =>
-        formOptions?.RegisterField(fieldIdentifier, id, owner);
+    public static void RegisterField(FormOptions? formOptions, FieldIdentifier fieldIdentifier, string id, object owner)
+    {
+        if (formOptions?.RegisterFieldAndFindDuplicate(fieldIdentifier, id, owner) is { } otherField)
+            DuplicateIdWarning.Report(formOptions, id, fieldIdentifier, otherField, owner);
+    }
 
     /// <summary>
     /// Drops the registration <see cref="RegisterField"/> added. Called from a control's dispose, and

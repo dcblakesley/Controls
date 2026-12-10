@@ -57,8 +57,12 @@ namespace Controls;
 /// drops the editor's own attributes; <c>class</c> and <c>style</c> still apply.
 /// </para>
 /// </remarks>
-public abstract class EditControlBase<TValue> : InputBase<TValue>, IEditControl
+public abstract class EditControlBase<TValue> : InputBase<TValue>, IEditControl, IFieldRegistrant
 {
+    // Resolved lazily for the duplicate-id warning; see IFieldRegistrant.Services.
+    [Inject] IServiceProvider WssServices { get; set; } = default!;
+    IServiceProvider? IFieldRegistrant.Services => WssServices;
+
     [CascadingParameter] public FormOptions? FormOptions { get; set; }
     [CascadingParameter] public FormGroupOptions? FormGroupOptions { get; set; }
     [CascadingParameter] public FormDefaults? FormDefaults { get; set; }

@@ -9,8 +9,12 @@ namespace Controls;
 /// both need the exact same <see cref="IEditControl"/> parameter set plus the three cascading options
 /// — hoisted here so neither redeclares it independently.
 /// </summary>
-public abstract class EditControlParametersBase : ComponentBase, IEditControl
+public abstract class EditControlParametersBase : ComponentBase, IEditControl, IFieldRegistrant
 {
+    // Resolved lazily for the duplicate-id warning; see IFieldRegistrant.Services.
+    [Inject] IServiceProvider WssServices { get; set; } = default!;
+    IServiceProvider? IFieldRegistrant.Services => WssServices;
+
     [CascadingParameter] protected EditContext? EditContext { get; set; }
     /// <inheritdoc/>
     [CascadingParameter] public FormOptions? FormOptions { get; set; }

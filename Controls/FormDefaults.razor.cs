@@ -82,6 +82,14 @@ public partial class FormDefaults
     /// <see cref="FormDefaults"/> instances. Null only when no instance in the chain sets it. </summary>
     public UpdateTrigger? EffectiveUpdateOn => UpdateOn ?? Outer?.EffectiveUpdateOn;
 
+    /// <summary> Default for <see cref="FormOptions.WarnOnDuplicateIds"/> when the form doesn't set it.
+    /// Null falls through to any enclosing <see cref="FormDefaults"/>, then to true. </summary>
+    [Parameter] public bool? WarnOnDuplicateIds { get; set; }
+
+    /// <summary> <see cref="WarnOnDuplicateIds"/> resolved through the chain of enclosing
+    /// <see cref="FormDefaults"/> instances. Null only when no instance in the chain sets it. </summary>
+    public bool? EffectiveWarnOnDuplicateIds => WarnOnDuplicateIds ?? Outer?.EffectiveWarnOnDuplicateIds;
+
     /// <summary>
     /// When true, the first form field rendered beneath this component takes keyboard focus once,
     /// after this component's first render — the form-level counterpart to a single control's
