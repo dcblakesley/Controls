@@ -302,6 +302,33 @@ empty `FormOptions.IdPrefix` (the shape an unset consumer variable arrives as) s
 appear twice; reach for `FormGroupOptions.Name` to namespace a *section* within one form. The label's
 `for`, the ARIA references, and the `ValidationView` summary links all follow the composed id.
 
+##### Repeated rows (`FormGroupOptions` per row)
+
+A control's id comes from its bound property, so `<EditString @bind-Value="line.Sku" />` rendered once per row gives every row `id="Sku"`. From row 2 on, each label, ARIA reference and `ValidationView` link then targets row 1's input. **Every repeated row needs its own `FormGroupOptions`**, named once per row instance:
+
+```razor
+@* OrderLineRow.razor *@
+<CascadingValue Value="_group" IsFixed="true">
+    <EditString @bind-Value="Line.Sku" />
+    <EditNumber @bind-Value="Line.Quantity" />
+</CascadingValue>
+
+@code {
+    [Parameter, EditorRequired] public OrderLine Line { get; set; } = default!;
+    readonly FormGroupOptions _group = new() { Name = $"row-{Guid.NewGuid():N}"[..12] };
+}
+```
+
+- Don't name it after the loop index or the entity id: rows get removed and reordered (an index name moves to another row), and unsaved rows often all have id 0.
+- Rows rendered inline, without a row component, keep one scope per item: `_groups.GetValue(line, _ => new() { Name = ... })` over a `ConditionalWeakTable<OrderLine, FormGroupOptions>`.
+- In a `for` loop, copy the loop variable (`var line = _lines[i];`) before the cascade's content uses it. That content runs after the loop finishes, when `i == Count`.
+
+**Duplicate-id warning (10.10.1+).** When a control takes an id that another live control in the same `FormOptions` already renders, bound to a different field, the library logs a warning naming the id and this fix, once per id per form.
+
+- **Where:** `ILogger` category `WssBlazorControls.DuplicateId`, level Warning, event id 1001. Blazor WebAssembly writes it to the browser console; Blazor Server to the server log.
+- **Not reported:** two controls bound to the *same* field (a page section plus its edit modal), a control whose own id changes, and controls with no cascaded `FormOptions`, which have no registry to compare against.
+- **On by default.** Turn it off with `WarnOnDuplicateIds="false"` on `FormDefaults`, `WarnOnDuplicateIds = false` on a `FormOptions` (which wins over `FormDefaults`), or a logging filter on the category.
+
 `FormDefaults` also carries `UpdateOn` (`UpdateTrigger?`) — a per-form-tree default for the commit-timing parameter on `EditString`/`EditTextArea`/`EditNumber`/`EditDateNative`/`EditRadioString`/`EditRadioEnum`. Like `AssetBase`, it has no `FormOptions` counterpart: the chain is just the control's own `UpdateOn` → the nearest enclosing `FormDefaults.UpdateOn` (`FormDefaults.EffectiveUpdateOn` walks nested `FormDefaults` the same way the other settings do) → that control's built-in default. See [Commit timing](#commit-timing-updateon).
 
 ##### `FocusFirstField`
@@ -748,7 +775,7 @@ The `Table`'s built-in pager (`PageSize`) is **in-memory** — it materializes t
 
 All form controls implement the `IEditControl` interface and provide:
 
-- **Identity Management**: `Id`, `IdPrefix` for unique identification, composing with a cascaded `FormGroupOptions.Name` and a form-wide `FormOptions.IdPrefix`/`FormDefaults.IdPrefix` — see [`FormDefaults`](#formdefaults)
+- **Identity Management**: `Id`, `IdPrefix` for unique identification, composing with a cascaded `FormGroupOptions.Name` and a form-wide `FormOptions.IdPrefix`/`FormDefaults.IdPrefix` — see [`FormDefaults`](#formdefaults); repeated rows need a `FormGroupOptions` per row — see [Repeated rows](#repeated-rows-formgroupoptions-per-row)
 - **Display Control**: `IsEditMode`, `IsDisabled`, `IsHidden`
 - **Labeling**: auto-generated from the property name, `[DisplayName]` for constant labels, or the `Label` parameter for dynamic text — see [Labeling: how to choose](#labeling-how-to-choose). `Description` is plain text (HTML-encoded when rendered).
 - **Placeholders** (where the control renders one): the control's own `Placeholder` parameter → the bound property's `[Placeholder]`/`[Display(Prompt)]` → the control's built-in default — see [Model-declared placeholders](#model-declared-placeholders-placeholder)
