@@ -1495,6 +1495,16 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Changelog
 
+### 10.10.1
+
+Non-breaking. Edit controls repeated per row without a `FormGroupOptions` scope render duplicate element ids, which point every row's label, ARIA references and summary link at row 1. Nothing flagged this before; upgrade to find the affected forms.
+
+**New**
+- **Duplicate element id warning.** A control taking an id that another live control in the same `FormOptions` renders (bound to a different field) logs a warning naming the id and the fix, once per id per form, under logger category `WssBlazorControls.DuplicateId`. On by default; `WarnOnDuplicateIds` on `FormOptions`/`FormDefaults` turns it off. See [Repeated rows](#repeated-rows-formgroupoptions-per-row).
+
+**Changed**
+- ASP.NET Core Components 10.0.12 → 10.0.16. 10.0.12 depends on `Microsoft.Extensions.Validation` 10.0.12 (GHSA-rqwp-67g9-2w53, high). An app referencing `Microsoft.AspNetCore.Components.*` packages below 10.0.16 directly should bump them too.
+
 ### 10.10.0
 
 Minor release: native selects get the `Select` chevron; checkbox focus follows AntD.

@@ -9,7 +9,7 @@
          then `nuget push nupkg/...`, which never reads the bin/Release package anyway. -->
     <Title>Blazor Controls</Title>
     <PackageId>WssBlazorControls</PackageId>
-	  <AssemblyVersion>10.10.0</AssemblyVersion>
+	  <AssemblyVersion>10.10.1</AssemblyVersion>
 	  <FileVersion>$(AssemblyVersion)</FileVersion>
 	  <Version>$(AssemblyVersion)</Version>
 
@@ -52,28 +52,15 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>blazor;controls;forms;validation;accessibility;ui;components;webassembly;server</PackageTags>
     <PackageReleaseNotes>
-10.8.5 -- Table column filtering gains more filter kinds, row-placed editors, and a server-side mode; data-tooltip restyled to match LabelTooltip. Additive for typical usage, with two narrow compatibility notes below for consumers using TableColumnFilter/PropertyColumn directly.
+10.10.1 -- Non-breaking. Edit controls repeated per row without a FormGroupOptions scope render duplicate element ids, pointing every row's label, ARIA references and summary link at row 1. The library now warns when that happens.
 
 NEW
-- Table filtering: Column.FilterText/TextFilterMatch (search box), Column.FilterDropdown (your own panel via TableFilterContext), FilterIcon, OnFilterDropdownOpenChange, FilterOnClose.
-- PropertyColumn.Filterable/FilterValuesFromData: derive a filter from the property type, or from DataSource's distinct values, instead of declaring one by hand.
-- Table.FilterPlacement = TableFilterPlacement.Row: always-visible per-column editors in a second header row, instead of funnel dropdowns.
-- Table.OnFiltersChanged/ClearFiltersAsync(): the every-column counterpart to OnFilterChanged. Dropdown extras: FilterSearch, FilterCheckAll, DefaultFilterValues/FilterResetToDefault.
-- Table.ClientSideFiltering = false: keeps the filter UI/events, stops the built-in row narrowing, for server-side filtering.
-- Every filter label/format (FilterRowLabelFormat, FilterResultAnnouncementFormat, FilterClearLabel, FilterMinLabel/FilterMaxLabel, FilterBoolAnyText/FilterBoolTrueText/FilterBoolFalseText, FilterSelectPlaceholder, FilterSearchPlaceholder, FilterEmptyText, FilterCheckAllLabel, FilterSelectedCountFormat, FilterContainsFormat/FilterStartsWithFormat/FilterEqualsFormat, FilterDateStartLabel/FilterDateEndLabel) is a Table parameter. FilterResultAnnouncementFormat is new: a role="status" region announces it after every filter change, so an existing FilterOptions/OnFilter column gains an announcement it didn't have before -- set it to "" to silence (a null value throws).
+- Duplicate element id warning: a control taking an id another live control in the same FormOptions renders (bound to a different field) logs a warning naming the id and the fix, once per id per form, under logger category WssBlazorControls.DuplicateId. On by default; WarnOnDuplicateIds on FormOptions/FormDefaults turns it off.
 
 CHANGED
-- data-tooltip now matches LabelTooltip's dark chip (#262626/white, 6px radius) instead of a lighter bordered card.
-- TableColumnFilter&lt;TItem&gt; lost its own FilterButtonLabelFormat/FilterAppliedButtonLabelFormat/FilterAppliedLabel/FilterLabel parameters -- the accessible name now comes from Table's parameters of the same names. Only affects code that instantiates TableColumnFilter directly.
-- PropertyColumn&lt;TItem,TProp&gt; now annotates TProp with [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]. Concrete TProp="..." markup is unaffected; a consumer generic forwarding its own unannotated TProp into PropertyColumn needs the same annotation to avoid IL2091 under trim analysis.
+- ASP.NET Core Components 10.0.12 -> 10.0.16 (10.0.12 pulls Microsoft.Extensions.Validation 10.0.12, GHSA-rqwp-67g9-2w53).
 
-FIXED (all pre-existing, from the 10.6.7/10.7.0 column filtering -- not regressions in this release)
-- Under ScrollY, the fixed-positioned filter dropdown stretched to the viewport's right edge -- the stylesheet's right: 0 anchor was never cleared.
-- The filter dropdown was clipped by .wss-table-wrapper on a table short enough with no ScrollY; it escapes on every open now, not only under ScrollY.
-- A runtime Column.FilterMultiple true -&gt; false flip left the earlier multi-key selection applied (two checked radios in one group); it trims to the first key.
-- The header funnel button had no min-height floor, so a consumer `button { max-height: fit-content }` reset collapsed its fixed 24px height to the icon.
-
-Full changelog: https://github.com/dcblakesley/Controls#changelog
+Full changelog: README.md.
     </PackageReleaseNotes>
     <Authors>dcblakesley</Authors>
     <Company>WSS</Company>
