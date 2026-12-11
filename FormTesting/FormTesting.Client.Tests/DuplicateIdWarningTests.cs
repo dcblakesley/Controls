@@ -96,6 +96,47 @@ public sealed class DuplicateIdWarningTests : BunitContext
     }
 
     [Fact]
+    public void For_loop_rows_with_a_copied_index_warn()
+    {
+        List<PersonModel> rows = [new(), new()];
+
+        RenderForm(new FormOptions(), b =>
+        {
+            for (var i = 0; i < rows.Count; i++)
+            {
+                var row = i; // what `@bind-Value="rows[row].Name"` after `var row = i;` compiles to
+                Expression<Func<string>> field = () => rows[row].Name;
+                b.OpenComponent<EditString>(0);
+                b.AddAttribute(1, "Value", rows[row].Name);
+                b.AddAttribute(2, "ValueExpression", field);
+                b.CloseComponent();
+            }
+        });
+
+        Assert.Contains("\"Name\"", Assert.Single(Warnings).Message);
+    }
+
+    [Fact]
+    public void For_loop_rows_capturing_the_loop_variable_fail_loudly()
+    {
+        List<PersonModel> rows = [new(), new()];
+
+        var ex = Record.Exception(() => RenderForm(new FormOptions(), b =>
+        {
+            for (var i = 0; i < rows.Count; i++)
+            {
+                Expression<Func<string>> field = () => rows[i].Name; // i == Count by the time it is read
+                b.OpenComponent<EditString>(0);
+                b.AddAttribute(1, "Value", rows[i].Name);
+                b.AddAttribute(2, "ValueExpression", field);
+                b.CloseComponent();
+            }
+        }));
+
+        Assert.IsType<ArgumentOutOfRangeException>(ex);
+    }
+
+    [Fact]
     public void List_control_rows_warn_too()
     {
         List<PersonModel> rows = [new(), new()];
