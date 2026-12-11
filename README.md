@@ -304,7 +304,7 @@ appear twice; reach for `FormGroupOptions.Name` to namespace a *section* within 
 
 ##### Repeated rows (`FormGroupOptions` per row)
 
-A control's id comes from its bound property, so `<EditString @bind-Value="line.Sku" />` rendered once per row gives every row `id="Sku"`. From row 2 on, each label, ARIA reference and `ValidationView` link then targets row 1's input. **Every repeated row needs its own `FormGroupOptions`**, named once per row instance:
+A control's id comes from its bound property, so `<EditString @bind-Value="line.Sku" />` rendered once per row gives every row `id="Sku"`. From row 2 on, each label, ARIA reference and `ValidationView` link then targets row 1's input. **Any loop rendering Edit controls bound to the current item needs a `FormGroupOptions` inside each iteration**, named once per row instance. One scope around the whole loop gives every row the same prefix, so it doesn't help:
 
 ```razor
 @* OrderLineRow.razor *@
