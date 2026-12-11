@@ -16,7 +16,7 @@ dotnet test FormTesting/FormTesting.Client.E2ETests/FormTesting.Client.E2ETests.
 dotnet pack Controls/Controls.csproj -c Release -o ./nupkg                        # pack (also Controls.Demo)
 ```
 
-CI (`.github/workflows/ci.yml`) runs the Release build, bUnit suite, pack, and the e2e suite on `windows-latest` (visual baselines are Windows-rendered). The library projects set `TreatWarningsAsErrors` — a new warning is a build break.
+GitHub Actions is disabled on the repo (owner's choice, 2026-12-10), so `.github/workflows/ci.yml` does not run: verify locally before pushing. Visual baselines are Windows-rendered. The library projects set `TreatWarningsAsErrors` — a new warning is a build break.
 
 - **Add bUnit tests alongside any non-trivial helper or control change** (`FormTesting/FormTesting.Client.Tests/`). One e2e test class per control is the convention in `FormTesting/FormTesting.Client.E2ETests/`.
 - **JS interop changes need e2e coverage, not bUnit** — bUnit does not execute JavaScript.
@@ -27,7 +27,7 @@ CI (`.github/workflows/ci.yml`) runs the Release build, bUnit suite, pack, and t
 
 Baseline PNGs in `FormTesting/FormTesting.Client.E2ETests/Snapshots/` are committed. After an intentional UI change, regenerate with `UPDATE_SNAPSHOTS=1 dotnet test ...E2ETests.csproj` and commit the PNGs. On failure, gitignored `*-actual.png` / `*-diff.png` land next to the baseline. First-time setup: `pwsh FormTesting/FormTesting.Client.E2ETests/bin/Debug/net10.0/playwright.ps1 install chromium` (the MSBuild target attempts this automatically after first build).
 
-Pixel diffing uses `SixLabors.ImageSharp`, pinned to `3.1.12`. **Do not update past 3.x** — 4.0+ requires a paid Six Labors commercial license and fails/warns at build without one (`sixlabors.com/pricing`).
+Pixel diffing uses `SixLabors.ImageSharp`, pinned to `3.1.12`. **Do not update it, not even to 3.2.x** — 3.2.0+ and 4.x ship a license-validation build task that fails Release builds without a paid Six Labors key (`sixlabors.com/pricing`). Its NU1902/NU1903 advisories (fixed only in 3.2.0+) concern decoding untrusted images; this project decodes only its own screenshots.
 
 ### Trimming / AOT
 
