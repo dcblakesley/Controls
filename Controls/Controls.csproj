@@ -9,7 +9,7 @@
          then `nuget push nupkg/...`, which never reads the bin/Release package anyway. -->
     <Title>Blazor Controls</Title>
     <PackageId>WssBlazorControls</PackageId>
-	  <AssemblyVersion>10.10.1</AssemblyVersion>
+	  <AssemblyVersion>10.10.2</AssemblyVersion>
 	  <FileVersion>$(AssemblyVersion)</FileVersion>
 	  <Version>$(AssemblyVersion)</Version>
 
@@ -52,13 +52,10 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>blazor;controls;forms;validation;accessibility;ui;components;webassembly;server</PackageTags>
     <PackageReleaseNotes>
-10.10.1 -- Non-breaking. Edit controls repeated per row without a FormGroupOptions scope render duplicate element ids, pointing every row's label, ARIA references and summary link at row 1. The library now warns when that happens.
+10.10.2 -- Non-breaking. Docs only; the library is unchanged from 10.10.1.
 
-NEW
-- Duplicate element id warning: a control taking an id another live control in the same FormOptions renders (bound to a different field) logs a warning naming the id and the fix, once per id per form, under logger category WssBlazorControls.DuplicateId. On by default; WarnOnDuplicateIds on FormOptions/FormDefaults turns it off.
-
-CHANGED
-- ASP.NET Core Components 10.0.12 -> 10.0.16 (10.0.12 pulls Microsoft.Extensions.Validation 10.0.12, GHSA-rqwp-67g9-2w53).
+DOCS
+- Repeated rows: any loop rendering Edit controls bound to the current item needs a FormGroupOptions inside each iteration, named once per row. One scope around the whole loop gives every row the same prefix, so the ids still collide.
 
 Full changelog: README.md.
     </PackageReleaseNotes>

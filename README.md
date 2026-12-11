@@ -1495,6 +1495,13 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Changelog
 
+### 10.10.2
+
+Non-breaking. Docs only; the library is unchanged from 10.10.1.
+
+**Docs**
+- [Repeated rows](#repeated-rows-formgroupoptions-per-row): any loop rendering Edit controls bound to the current item needs a `FormGroupOptions` inside each iteration. One scope around the whole loop gives every row the same prefix, so the ids still collide.
+
 ### 10.10.1
 
 Non-breaking. Edit controls repeated per row without a `FormGroupOptions` scope render duplicate element ids, which point every row's label, ARIA references and summary link at row 1. Nothing flagged this before; upgrade to find the affected forms.
