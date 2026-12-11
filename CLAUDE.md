@@ -27,7 +27,7 @@ GitHub Actions is disabled on the repo (owner's choice, 2026-12-10), so `.github
 
 Baseline PNGs in `FormTesting/FormTesting.Client.E2ETests/Snapshots/` are committed. After an intentional UI change, regenerate with `UPDATE_SNAPSHOTS=1 dotnet test ...E2ETests.csproj` and commit the PNGs. On failure, gitignored `*-actual.png` / `*-diff.png` land next to the baseline. First-time setup: `pwsh FormTesting/FormTesting.Client.E2ETests/bin/Debug/net10.0/playwright.ps1 install chromium` (the MSBuild target attempts this automatically after first build).
 
-Pixel diffing uses `SixLabors.ImageSharp`, pinned to `3.1.12`. **Do not update it, not even to 3.2.x** — 3.2.0+ and 4.x ship a license-validation build task that fails Release builds without a paid Six Labors key (`sixlabors.com/pricing`). Its NU1902/NU1903 advisories (fixed only in 3.2.0+) concern decoding untrusted images; this project decodes only its own screenshots.
+Pixel diffing uses `SixLabors.ImageSharp`, v4, which runs a license-validation build task: Release builds fail without a Six Labors license (Debug only warns). The license is the owner's, shared with DavesApps: a gitignored `sixlabors.lic` at the repo root (copy it from `C:\Repos\DavesApps\sixlabors.lic`), picked up by the e2e csproj's `SixLaborsLicenseFile`. Never commit it or paste its contents anywhere.
 
 ### Trimming / AOT
 

@@ -375,3 +375,6 @@ FodyWeavers.xsd
 **/.playwright-installed
 # Playwright MCP browser-session artifacts (local tooling, never committed)
 .playwright-mcp/
+
+# Six Labors license for ImageSharp 4 (secret; copy from DavesApps)
+/sixlabors.lic

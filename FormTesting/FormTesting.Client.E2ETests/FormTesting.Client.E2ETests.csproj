@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- ImageSharp 4 needs a Six Labors license for Release builds (gitignored file at the repo root). -->
+    <SixLaborsLicenseFile Condition="Exists('$(MSBuildThisFileDirectory)..\..\sixlabors.lic')">$(MSBuildThisFileDirectory)..\..\sixlabors.lic</SixLaborsLicenseFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,9 +27,8 @@
 
     <!-- ImageSharp powers the visual-regression diff helper. Microsoft.Playwright's
          ToHaveScreenshotAsync only ships with the NUnit/MSTest adapters, so for xUnit we
-         compare screenshots ourselves. Pinned to 3.1.12: 3.2.0+ and 4.x fail Release builds without a
-         Six Labors license key. The open advisories only matter for untrusted images; this decodes our own. -->
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+         compare screenshots ourselves. -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
   </ItemGroup>
 
   <ItemGroup>
