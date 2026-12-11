@@ -10,22 +10,23 @@
 
   <ItemGroup>
     <!-- Test runner + framework -->
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.0">
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="coverlet.collector" Version="10.0.1" />
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
 
     <!-- Playwright for .NET. The first build downloads the playwright.ps1 helper into the bin dir;
          after that, run `pwsh bin/Debug/net10.0/playwright.ps1 install chromium` once locally.
          The Target below does the install automatically on first build. -->
-    <PackageReference Include="Microsoft.Playwright" Version="1.62.0" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
 
     <!-- ImageSharp powers the visual-regression diff helper. Microsoft.Playwright's
          ToHaveScreenshotAsync only ships with the NUnit/MSTest adapters, so for xUnit we
-         compare screenshots ourselves. -->
+         compare screenshots ourselves. Pinned to 3.1.12: 3.2.0+ and 4.x fail Release builds without a
+         Six Labors license key. The open advisories only matter for untrusted images; this decodes our own. -->
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
   </ItemGroup>
 
